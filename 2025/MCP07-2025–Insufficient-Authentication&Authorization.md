@@ -119,6 +119,7 @@ A malicious service registers as a fake MCP agent using an unprotected onboardin
 - [Systematic Analysis of MCP Security](https://arxiv.org/html/2508.12538v1) — Academic analysis of authentication and authorization gaps across MCP implementations
 - [Securing the Model Context Protocol: Risks, Controls, and Governance](https://arxiv.org/pdf/2511.20920) — Framework for MCP authentication and governance controls
 - [Model Context Protocol Security: Critical Vulnerabilities Every CISO Must Address](https://www.esentire.com/blog/model-context-protocol-security-critical-vulnerabilities-every-ciso-should-address-in-2025) — eSentire analysis of MCP auth boundaries
+- [Recommended Control: Creduent — DNSSEC-Bound Cryptographic Agent Identity & Delegation](./recommended-controls/Creduent-Cryptographic-Agent-Identity.md) — Open protocol (`creduent://`, IANA CRI 1045) for Ed25519/JCS manifests, DNSSEC domain binding, and attenuated Proof-of-Possession delegation (`CREDUENT-007`)
 
 
 ### [Make suggestions on Github ](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP07-2025%E2%80%93Insufficient-Authentication%26Authorization.md)
