@@ -38,6 +38,27 @@ Your MCP system is vulnerable if:
 
 If your architecture cannot guarantee strict separation of context by user, agent, and use-case, you are exposed.
 
+### Indirect Exposure Through Metadata and Diagnostic Tools
+
+Least-privilege reviews usually ask which *objects* a tool can read. Tools that read only metadata (query statistics, execution plans, logs, traces, error messages) are often judged safe for agent use because they cannot read the underlying records. In practice, metadata frequently carries copies of those records, and it enters agent context with no classification step.
+
+Example: a database-diagnostics MCP server runs under a login that cannot read any application table. It can still return:
+
+- **Query text** containing literals from ad-hoc statements (`WHERE ssn = '123-45-6789'`).
+- **Cached execution plans**, which in SQL Server record the parameter values each plan was compiled for (`ParameterCompiledValue`). This happens even for fully parameterized queries, so parameterization alone does not remove the exposure.
+- **Predicate and constant expressions** inside those plans that repeat the same values.
+
+Your MCP server is also vulnerable if:
+
+- A tool returns metadata, logs, traces, or diagnostics on the assumption that they contain no sensitive data, without removing embedded values.
+
+Mitigations:
+
+- Redact embedded values (literals, bound parameter values, constants) on the server side before tool output is returned, while keeping the structure the task needs (object names, operators, costs).
+- Apply redaction at a single output path that every tool uses, on by default, and fail closed: withhold content that cannot be parsed rather than returning it raw.
+- Report in the tool output whether redaction was applied, and record it in the audit log.
+- Treat free-text fields in metadata, such as comments in query text, as untrusted input to the agent (see MCP06).
+
 ### How to Prevent (Defensive Design & Governance Controls)
 1. Use Ephemeral Contexts
 - Make context windows short-lived and per session by default.
@@ -125,6 +146,7 @@ Review access control around vector databases and embeddings.
 - [Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) — Practical patterns for context management including oversharing prevention
 - [MCP Specification — Security Best Practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices) — Official guidance on context isolation and data exposure
 - [Securing the Model Context Protocol: Risks, Controls, and Governance](https://arxiv.org/pdf/2511.20920) — Academic framework covering context injection and data exposure controls
+- [mcp-sql-querystore: Data values in diagnostic metadata](https://github.com/deepeshd87/mcp-sql-querystore/blob/main/SECURITY.md#5-data-values-in-diagnostic-metadata-redaction) — Open-source worked example of metadata redaction for a read-only database MCP server, with tests
 
 
 ### [Make suggestions on Github:- ](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP10-2025%E2%80%93ContextInjection%26OverSharing.md)
